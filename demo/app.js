@@ -15,7 +15,9 @@ const label = d=>`${date(d).getUTCMonth()+1}월 ${date(d).getUTCDate()}일`
 const weekdays = [...'일월화수목금토']
 const slots = ['아침','점심','저녁','자기 전']
 const titles = ['오늘','기록','가족','설정']
-const art = ['우주','스케이트','축구','캠핑','탐정','드럼','바다','오락실','피자','빙상','연날리기','정원','화가','발레','마술','첼로','비행','모래성','기사','수정'].map(v=>'고양이 · '+v).concat(['사과 따는 여우','꽃과 수달','레서판다의 소풍','펭귄의 스케이트','카피바라의 목욕','도서관의 부엉이','토끼의 텃밭','숲속 고슴도치','등대의 물범','빗속 개구리','너구리와 호박','반딧불과 사슴'])
+const cards=window.CARDS, total=cards.length, card=Object.fromEntries(cards.map(([n,t,g])=>[n,{t,g}]))
+const grades=[['L','전설',300],['E','영웅',500],['R','희귀',2200],['C','일반',7000]]
+const gradeName=g=>grades.find(x=>x[0]===g)[1]
 const paths = [
 'M4 12l8-8a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8Z M8 8l8 8',
 'M6 4h12q3 0 3 3v11q0 3-3 3H6q-3 0-3-3V7q0-3 3-3 M3 9h18M8 2v4M16 2v4',
@@ -57,7 +59,7 @@ function seed(){
  for(let ago=0;ago<=34;ago++){
   const d=today-ago, count=ago===0?3:ago<=6?5:2+ago%3
   doses(d).slice(0,count).forEach((m,i)=>state.logs[m.key]=ago===0?clock():['08:10','09:03','12:12','09:15','20:22'][i])
-  if(count===5) state.cards[d]=[20,21,22,25,26,23][card++]
+  if(count===5) state.cards[d]=[21,22,23,26,27,24][card++]
   for(let i=0;i<(ago?3+ago%6:2);i++)state.cups.push({p:ago?i%3:1,d,type:i<3||i%2?'물':state.choices[ago%5],at:ago?pad(8+i)+':10':clock()})
  }
 }
@@ -76,20 +78,28 @@ function reward(){
  const all=ratio(doses(today))===1
  if(!all&&state.cards[today]!=null){state.saved=state.cards[today];delete state.cards[today]}
  if(all&&state.cards[today]==null){
-  let pool=range(32).filter(id=>!Object.values(state.cards).includes(id))
-  if(!pool.length)pool=range(32)
+  const owned=Object.values(state.cards)
   let hash=0
   for(const ch of 'local'+iso(today)) hash=(31*hash+ch.charCodeAt(0))|0
-  state.cards[today]=state.saved??pool[(hash%pool.length+pool.length)%pool.length]
+  const roll=(hash%10000+10000)%10000
+  let acc=0, grade=grades.find(([,,odds])=>roll<(acc+=odds))[0]
+  let pool=cards.filter(c=>c[2]===grade&&!owned.includes(c[0])).map(c=>c[0])
+  if(!pool.length)pool=cards.filter(c=>!owned.includes(c[0])).map(c=>c[0])
+  if(!pool.length)pool=cards.map(c=>c[0])
+  const at=Math.floor(Math.abs(hash)/10000)
+  state.cards[today]=state.saved??pool[at%pool.length]
   return true
  }
  return false
 }
-const picture=(id,cls='')=>`<img class="${cls}" src="art/${id}.webp" alt="${art[id]}">`
-const award=()=>`<div class="center">${picture(state.cards[today],'award')}<b>오늘 예정된 약을 모두 챙겼어요</b></div>`
+const picture=(id,cls='',alt=card[id].t)=>`<img class="${cls}" src="../assets/cards/${String(id).padStart(3,'0')}.webp" alt="${alt}">`
+const award=()=>`<div class="center">${picture(state.cards[today],'award')}<span class="grade g${card[state.cards[today]].g}">오늘의 카드 · ${gradeName(card[state.cards[today]].g)}</span><b>오늘 예정된 약을 모두 챙겼어요</b></div>`
 function gallery(){
- const cards=earned(), ids=cards.map(c=>c[1])
- sheet('동물 도감 · '+cards.length+'/32',`<div class="split cards">${map(cards,([d,id])=>`<div>${picture(id)}${art[id]}<small>${iso(+d)}</small></div>`)}</div><h3>미수집 카드 · ${32-ids.length}장</h3><div class="split">${map(range(32).filter(i=>!ids.includes(i)),i=>`<div class="missing">카드 #${i+1}</div>`)}</div>`)
+ const got=Object.fromEntries(earned().map(([d,id])=>[id,+d]))
+ sheet('동물 도감 · '+Object.keys(got).length+'/'+total,'<p>아직 못 모은 카드는 그림이 흐리고 이름이 은색 막에 가려져 있어요.</p>'+map(grades,([g,label])=>{
+  const ids=cards.filter(c=>c[2]===g).map(c=>c[0])
+  return `<h3><span class="grade g${g}">${label}</span> ${ids.filter(i=>got[i]!=null).length}/${ids.length}장</h3><div class="dex">${map(ids,i=>got[i]!=null?`<div class="g${g}">${picture(i)}<b>${card[i].t}</b><small>${iso(got[i])}</small></div>`:`<div class="g${g} missing">${picture(i,'','')}<b aria-label="아직 못 모은 카드">? ? ?</b></div>`)}</div>`
+ }))
 }
 const people=()=>range(state.people.length).sort((a,b)=>Number(b===state.owner)-Number(a===state.owner))
 const personButtons=(action,all=false)=>map(all?[-1,...people()]:people(),i=>button(action+':'+i,(i>=0?avatar(i):'')+who(i),'full'))
@@ -126,7 +136,7 @@ function home(){
  ${map(list.filter(m=>!m.at),m=>{const title=last!==m.when?`<h3 class="pad">${time(m.when)}</h3>`:'';last=m.when;return title+doseRow(m)})}
  <div class="pad">${hydration()}<div>${taken(list)?button('complete','완료 기록 '+taken(list)+'건 '+(completed?'접기':'펼치기')):''}</div></div>
  ${completed?map(list.filter(m=>m.at),doseRow):''}
- <div class="pad">${filter<0&&state.cards[today]!=null?award():''}${line('gallery','동물 도감 · '+earned().length+'/32')}</div>`
+ <div class="pad">${filter<0&&state.cards[today]!=null?award():''}${line('gallery','동물 도감 · '+earned().length+'/'+total)}</div>`
 }
 function cupRows(list){
  const water=countCups(list)
@@ -314,7 +324,7 @@ function finishDose(key){
  const won=reward()
  render(won&&tab===0)
  if(won)toast('')
- if(won)sheet('오늘도 잘 챙겼다냥!',award()+button('gallery','동물 도감 · '+earned().length+'/32','primary full'))
+ if(won)sheet('오늘도 잘 챙겼다냥!',award()+button('gallery','동물 도감 · '+earned().length+'/'+total,'primary full'))
  else toast('복약 완료 · '+time(state.logs[key]))
 }
 document.addEventListener('click',e=>{
