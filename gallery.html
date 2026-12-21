@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동물 도감 100장 · 냠냠꿀꺽</title>
+<meta name="description" content="약을 다 챙긴 날 받는 냠냠꿀꺽 동물 카드 100장. 전설 6 · 영웅 14 · 희귀 30 · 일반 50.">
+<link rel="canonical" href="https://jungtae9lee.github.io/nyamnyam-ggulkkeok/gallery.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="냠냠꿀꺽 동물 도감 100장">
+<meta property="og:description" content="약을 다 챙긴 날 받는 동물 카드 100장. 전설 6 · 영웅 14 · 희귀 30 · 일반 50.">
+<meta property="og:url" content="https://jungtae9lee.github.io/nyamnyam-ggulkkeok/gallery.html">
+<meta property="og:image" content="https://jungtae9lee.github.io/nyamnyam-ggulkkeok/assets/v102/share.jpg">
+<link rel="icon" href="./assets/icon.png">
+<link rel="stylesheet" href="./product.css">
+<link rel="stylesheet" href="./cards.css">
+</head>
+<body class="dexpage">
+<a class="skip" href="#main">본문 바로가기</a>
+<header><div class="wrap bar">
+<a class="brand" href="./"><img src="./assets/icon.png" width="40" height="40" alt="">냠냠꿀꺽</a>
+<nav aria-label="주 메뉴"><a href="./#screens">앱 화면</a><a href="./gallery.html" aria-current="page">도감</a><a href="./#download">설치 안내</a></nav>
+</div></header>
+<main id="main">
+<section class="wrap dex-head">
+<span class="launch">v1.02.09 · 동물 도감</span>
+<h1>동물 카드 <em>100장</em> 모두 보기</h1>
+<p>가족 모두 오늘 약을 다 먹으면 카드 1장이 찾아와요. 등급을 먼저 확률대로 정하고, 그 등급에서 아직 못 모은 카드가 나와요.</p>
+<div class="filters" role="group" aria-label="등급으로 걸러 보기">
+<button aria-pressed="true" data-g="">전체 <small>100장</small></button>
+<button aria-pressed="false" data-g="L"><span class="dot L"></span>전설 <small>6장 · 3%</small></button>
+<button aria-pressed="false" data-g="E"><span class="dot E"></span>영웅 <small>14장 · 5%</small></button>
+<button aria-pressed="false" data-g="R"><span class="dot R"></span>희귀 <small>30장 · 22%</small></button>
+<button aria-pressed="false" data-g="C"><span class="dot C"></span>일반 <small>50장 · 70%</small></button>
+</div>
+<label class="peek"><input type="checkbox" id="peek"> 앱에서는 못 모은 카드가 이렇게 보여요 <small>(28장 모은 예시)</small></label>
+</section>
+<div class="wrap" id="tiers"></div>
+<dialog id="big" aria-label="카드 크게 보기">
+<div class="big-card">
+<div class="big-top"><span class="big-no"></span><span class="badge"></span></div>
+<img alt="" width="320" height="320">
+<b class="big-name"></b><i class="big-scratch">? ? ?</i><p class="big-note">아직 못 모았어요</p>
+</div>
+<div class="big-bar"><button class="prev" aria-label="이전 카드">‹</button><span class="big-count"></span><button class="next" aria-label="다음 카드">›</button><button class="close" aria-label="닫기">닫기 ×</button></div>
+</dialog>
+</main>
+<footer class="wrap bar"><a href="./">냠냠꿀꺽</a>
+<nav aria-label="하단 메뉴"><a href="./privacy.html">개인정보처리방침</a><a href="https://github.com/Jungtae9Lee/nyamnyam-ggulkkeok/issues">문의</a></nav>
+</footer>
+<script src="./cards.js"></script>
+<script src="./gallery.js"></script>
+</body></html>
